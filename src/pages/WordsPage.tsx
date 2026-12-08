@@ -1,0 +1,74 @@
+import { useRef, useState } from 'react'
+import type { ChangeEvent } from 'react'
+import { Link } from 'react-router'
+import { normalizeWords } from '../game/normalizeWords'
+import { STARTER_WORDS } from '../game/starterWords'
+import { loadWords, saveWords } from '../game/storage'
+
+export default function WordsPage() {
+  const [text, setText] = useState(() => loadWords().join('\n'))
+  const [status, setStatus] = useState('')
+  const fileRef = useRef<HTMLInputElement>(null)
+
+  function save() {
+    const words = normalizeWords(text)
+    saveWords(words)
+    setText(words.join('\n'))
+    setStatus(`Saved ${words.length} words`)
+  }
+
+  function exportWords() {
+    const blob = new Blob([normalizeWords(text).join('\n')], { type: 'text/plain' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'words.txt'
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
+  async function importFile(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setText(await file.text())
+    setStatus('')
+    e.target.value = ''
+  }
+
+  function reset() {
+    if (window.confirm('Replace the list with the starter words?')) {
+      setText(STARTER_WORDS.join('\n'))
+      setStatus('')
+    }
+  }
+
+  return (
+    <main className="words-page">
+      <h1>Words</h1>
+      <p>
+        <Link to="/">Back</Link>
+      </p>
+      <label htmlFor="words-text">Words, one per line</label>
+      <textarea
+        id="words-text"
+        value={text}
+        rows={20}
+        onChange={(e) => setText(e.target.value)}
+      />
+      <div className="words-actions">
+        <button type="button" onClick={save}>Save</button>
+        <button type="button" onClick={exportWords}>Export</button>
+        <button type="button" onClick={() => fileRef.current?.click()}>Import</button>
+        <button type="button" onClick={reset}>Reset to starter list</button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".txt,text/plain"
+          hidden
+          onChange={importFile}
+        />
+      </div>
+      <p role="status">{status}</p>
+    </main>
+  )
+}
