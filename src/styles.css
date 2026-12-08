@@ -1,12 +1,12 @@
 :root {
   --bg: #fafaf7;
   --panel: #ffffff;
-  --line: #d9dce3;
+  --line: #c4c9d3;
   --fg: #111318;
-  --dim: #5b6272;
+  --dim: #434a57;
   --accent: #ffd23f;      /* fills only (start button) */
   --accent-ink: #8a6100;  /* accent for text/borders on light bg */
-  --ok: #19c37d;
+  --ok: #0b7d46;           /* deep green: ~5:1 with white text */
   --skip: #ff9f1c;
   --skip-ink: #b35c00;
   --bad: #d92d2d;
@@ -67,7 +67,7 @@ input, textarea {
 .playing .team-name { text-align: left; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .playing .timer { font-size: clamp(2.5rem, 7vw, 6rem); font-variant-numeric: tabular-nums; line-height: 1; }
 .playing .timer.warning { color: var(--bad); }
-.playing header .score { text-align: right; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+.playing header .score { text-align: right; color: var(--ok); font-variant-numeric: tabular-nums; }
 .playing .word {
   position: relative; z-index: 1; flex: 1; min-height: 0; overflow: hidden; width: 100%; display: flex; align-items: center; justify-content: center;
   font-size: clamp(3rem, min(12vw, 18vh), 10rem); font-weight: 900; line-height: 1.05;
@@ -84,7 +84,7 @@ input, textarea {
 
 .flash { position: absolute; inset: 0; pointer-events: none; z-index: 0; opacity: 0; animation: flash 250ms ease-out; }
 .flash.correct { background: var(--ok); z-index: 3; display: grid; place-items: center; animation: check 450ms ease-out; }
-.flash .check { font-size: min(40vw, 60vh); font-weight: 900; line-height: 1; color: #fff; }
+.flash .check { width: min(40vw, 60vh); height: min(40vw, 60vh); color: #fff; }
 .flash.skipped { background: var(--skip); }
 @keyframes flash { from { opacity: .4; } to { opacity: 0; } }
 @keyframes check { 0%, 55% { opacity: 1; } 100% { opacity: 0; } }
@@ -93,8 +93,8 @@ input, textarea {
 /* Summary */
 .summary .results { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 44rem; display: grid; gap: .4rem; }
 .summary .result { width: 100%; text-align: left; font-size: clamp(1.25rem, 2.5vw, 2rem); }
-.summary .result.correct { border-color: var(--ok); }
-.summary .result.skipped { border-color: var(--skip-ink); color: var(--dim); text-decoration: line-through; }
+.summary .result.correct { background: var(--ok); border-color: var(--ok); color: #fff; }
+.summary .result.skipped { background: #eceef2; border-color: var(--line); color: var(--dim); text-decoration: line-through; }
 
 /* Leaderboard */
 .ranking { list-style: none; margin: 0 0 1rem; padding: 0; width: 100%; max-width: 44rem; counter-reset: none; }
@@ -107,3 +107,14 @@ input, textarea {
 .ranking li:first-child .name { color: var(--accent-ink); }
 .leaderboard button { font-size: 1.25rem; margin: 0 .25rem; }
 .playing .hint { position: relative; z-index: 1; flex: none; }
+
+/* Icons (Phosphor) */
+button svg, a svg, h1 svg, .hint svg { width: 1.1em; height: 1.1em; vertical-align: -0.18em; flex: none; }
+button, a { display: inline-flex; align-items: center; gap: .4em; }
+.summary .result { display: flex; justify-content: flex-start; }
+.summary .result.correct svg { color: #fff; }
+.leaderboard h1 svg { color: var(--accent-ink); }
+.playing .hint { display: flex; gap: 1.5em; justify-content: center; flex-wrap: wrap; }
+.playing .hint span { display: inline-flex; align-items: center; gap: .3em; }
+.setup .start, .setup-saved button { justify-content: center; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

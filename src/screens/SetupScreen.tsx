@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { loadSettings, loadWords, saveSettings } from '../game/storage'
 import type { Settings } from '../game/types'
+import { PencilSimple, Play, Plus, Trash, X } from '@phosphor-icons/react'
 
 interface Props {
   hasSavedGame: boolean
@@ -58,8 +59,8 @@ export default function SetupScreen({ hasSavedGame, onStart, onResume, onAbandon
 
       {hasSavedGame && (
         <section className="setup-saved">
-          <button type="button" className="start" onClick={onResume}>Resume game</button>
-          <button type="button" onClick={abandon}>Abandon game</button>
+          <button type="button" className="start" onClick={onResume}><Play weight="fill" aria-hidden="true" /> Resume game</button>
+          <button type="button" onClick={abandon}><X weight="bold" aria-hidden="true" /> Abandon game</button>
         </section>
       )}
 
@@ -78,8 +79,9 @@ export default function SetupScreen({ hasSavedGame, onStart, onResume, onAbandon
                 aria-label={`Remove team ${i + 1}`}
                 disabled={teams <= MIN_TEAMS}
                 onClick={() => updateNames(teamNames.filter((_, j) => j !== i))}
+                title="Remove"
               >
-                Remove
+                <Trash weight="bold" aria-hidden="true" />
               </button>
             </li>
           ))}
@@ -89,7 +91,7 @@ export default function SetupScreen({ hasSavedGame, onStart, onResume, onAbandon
           disabled={teams >= MAX_TEAMS}
           onClick={addTeam}
         >
-          Add team
+          <Plus weight="bold" aria-hidden="true" /> Add team
         </button>
       </section>
 
@@ -114,11 +116,11 @@ export default function SetupScreen({ hasSavedGame, onStart, onResume, onAbandon
             Only {wordCount} words for {teams} teams — you may run out (aim for at least {teams * 15}).
           </p>
         )}
-        <Link to="/words">Edit words</Link>
+        <Link to="/words"><PencilSimple weight="bold" aria-hidden="true" /> Edit words</Link>
       </section>
 
       <button type="button" className={hasSavedGame ? undefined : 'start'} onClick={start}>
-        Start game
+        <Play weight="fill" aria-hidden="true" /> Start game
       </button>
     </main>
   )

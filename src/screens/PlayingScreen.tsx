@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type Dispatch } from 'react'
 import { teamScore } from '../game/reducer'
 import { useKeys } from '../game/useKeys'
 import type { GameAction, GameState } from '../game/types'
+import { ArrowLeft, ArrowRight, Backspace, Check } from '@phosphor-icons/react'
 
 interface Props { game: GameState; dispatch: Dispatch<GameAction> }
 
@@ -71,7 +72,7 @@ export default function PlayingScreen({ game, dispatch }: Props) {
     <main className="screen playing">
       {flash && (
         <div key={flash.seq} className={`flash ${flash.outcome}`} aria-hidden="true">
-          {flash.outcome === 'correct' && <span className="check">✓</span>}
+          {flash.outcome === 'correct' && <Check className="check" weight="bold" aria-hidden="true" />}
         </div>
       )}
       <header>
@@ -82,7 +83,12 @@ export default function PlayingScreen({ game, dispatch }: Props) {
         <span className="score">{teamScore(team)}</span>
       </header>
       <div className="word">{game.currentWord}</div>
-      <p className="hint">← skip · → correct · Backspace undo · Esc end</p>
+      <p className="hint">
+        <span><ArrowLeft weight="bold" aria-hidden="true" /> skip</span>
+        <span><ArrowRight weight="bold" aria-hidden="true" /> correct</span>
+        <span><Backspace weight="bold" aria-hidden="true" /> undo</span>
+        <span>Esc end</span>
+      </p>
       {confirming && <p className="confirm">End round? Press Esc again</p>}
       {game.paused && <div className="overlay">Paused — press Space to continue</div>}
     </main>
