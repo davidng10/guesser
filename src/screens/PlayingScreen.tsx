@@ -13,9 +13,18 @@ function formatTime(ms: number): string {
 export default function PlayingScreen({ game, dispatch }: Props) {
   const [confirming, setConfirming] = useState(false)
   const team = game.teams[game.teamIndex]
-  const last = team.results[team.results.length - 1]
-  const flashKey = last ? `${team.results.length}-${last.outcome}` : ''
-  const mountKey = useRef(flashKey)
+  const resultCount = team.results.length
+  const lastOutcome = team.results[resultCount - 1]?.outcome
+  const prevCount = useRef(resultCount)
+  const [flash, setFlash] = useState<{ seq: number; outcome: string } | null>(null)
+
+  // Flash only when a result is added (correct/skip), never on undo or resume.
+  useEffect(() => {
+    if (resultCount > prevCount.current && lastOutcome) {
+      setFlash((f) => ({ seq: (f?.seq ?? 0) + 1, outcome: lastOutcome }))
+    }
+    prevCount.current = resultCount
+  }, [resultCount, lastOutcome])
 
   useEffect(() => {
     if (!confirming) return
@@ -50,9 +59,7 @@ export default function PlayingScreen({ game, dispatch }: Props) {
 
   return (
     <main className="screen playing">
-      {flashKey && flashKey !== mountKey.current && (
-        <div key={flashKey} className={`flash ${last.outcome}`} aria-hidden="true" />
-      )}
+      {flash && <div key={flash.seq} className={`flash ${flash.outcome}`} aria-hidden="true" />}
       <header>
         <span className="team-name">{team.name}</span>
         <span className={game.remainingMs <= 10000 ? 'timer warning' : 'timer'}>
