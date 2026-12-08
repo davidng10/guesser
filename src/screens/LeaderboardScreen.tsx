@@ -19,8 +19,8 @@ export default function LeaderboardScreen({ game, onNewGame, onSetup }: Props) {
           </li>
         ))}
       </ol>
-      <button type="button" onClick={onNewGame}>New game</button>
-      <button type="button" onClick={onSetup}>Back to setup</button>
+      <button type="button" onClick={() => window.confirm('Start a new game? These results will be cleared.') && onNewGame()}>New game</button>
+      <button type="button" onClick={() => window.confirm('Leave? These results will be cleared.') && onSetup()}>Back to setup</button>
     </main>
   )
 }

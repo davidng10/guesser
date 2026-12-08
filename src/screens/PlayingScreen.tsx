@@ -32,8 +32,18 @@ export default function PlayingScreen({ game, dispatch }: Props) {
     return () => clearTimeout(id)
   }, [confirming])
 
-  const correct = () => dispatch({ type: 'correct' })
-  const skip = () => dispatch({ type: 'skip' })
+  const correct = () => {
+    setConfirming(false)
+    dispatch({ type: 'correct' })
+  }
+  const skip = () => {
+    setConfirming(false)
+    dispatch({ type: 'skip' })
+  }
+  const undo = () => {
+    setConfirming(false)
+    dispatch({ type: 'undo' })
+  }
   const resume = () => dispatch({ type: 'resume' })
   const esc = () => {
     if (confirming) {
@@ -50,7 +60,7 @@ export default function PlayingScreen({ game, dispatch }: Props) {
       PageDown: correct,
       ArrowLeft: skip,
       PageUp: skip,
-      Backspace: () => dispatch({ type: 'undo' }),
+      Backspace: undo,
       Escape: esc,
     },
     !game.paused,

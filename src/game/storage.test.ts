@@ -13,6 +13,12 @@ describe('storage', () => {
     saveWords([])
     expect(loadWords()).toEqual([...STARTER_WORDS])
   })
+  it('normalizes stored words and falls back when none are usable', () => {
+    saveWords(['a', 'A', '  ', 'b', ' a '])
+    expect(loadWords()).toEqual(['a', 'b'])
+    saveWords(['', '  '])
+    expect(loadWords()).toEqual([...STARTER_WORDS])
+  })
   it('settings default, clamp, and round-trip', () => {
     expect(loadSettings()).toEqual(DEFAULT_SETTINGS)
     expect(DEFAULT_SETTINGS.teamNames).toEqual(['Team 1', 'Team 2', 'Team 3', 'Team 4', 'Team 5', 'Team 6'])

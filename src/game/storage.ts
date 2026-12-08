@@ -1,5 +1,6 @@
 import type { GameState, Phase, Settings } from './types'
 import { STARTER_WORDS } from './starterWords'
+import { normalizeWords } from './normalizeWords'
 
 const KEY_WORDS = 'guesser:v1:words'
 const KEY_SETTINGS = 'guesser:v1:settings'
@@ -37,7 +38,9 @@ const isObj = (v: unknown): v is Record<string, unknown> =>
 
 export function loadWords(): string[] {
   const v = read(KEY_WORDS)
-  return isStringArray(v) && v.length > 0 ? v : [...STARTER_WORDS]
+  if (!isStringArray(v)) return [...STARTER_WORDS]
+  const words = normalizeWords(v.join('\n'))
+  return words.length > 0 ? words : [...STARTER_WORDS]
 }
 
 export function saveWords(words: string[]): void {

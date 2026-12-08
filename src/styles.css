@@ -82,7 +82,7 @@ input, textarea {
 
 .flash { position: absolute; inset: 0; pointer-events: none; z-index: 0; opacity: 0; animation: flash 250ms ease-out; }
 .flash.correct { background: var(--ok); }
-.flash.skip { background: var(--skip); }
+.flash.skipped { background: var(--skip); }
 @keyframes flash { from { opacity: .4; } to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .flash { animation: none; } }
 
@@ -90,7 +90,7 @@ input, textarea {
 .summary .results { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 44rem; display: grid; gap: .4rem; }
 .summary .result { width: 100%; text-align: left; font-size: clamp(1.25rem, 2.5vw, 2rem); }
 .summary .result.correct { border-color: var(--ok); }
-.summary .result.skip { border-color: var(--skip); color: var(--dim); text-decoration: line-through; }
+.summary .result.skipped { border-color: var(--skip); color: var(--dim); text-decoration: line-through; }
 
 /* Leaderboard */
 .ranking { list-style: none; margin: 0 0 1rem; padding: 0; width: 100%; max-width: 44rem; counter-reset: none; }

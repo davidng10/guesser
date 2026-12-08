@@ -25,6 +25,7 @@ const score = () => document.querySelector('.score')!.textContent
 
 afterEach(() => {
   vi.useRealTimers()
+  vi.restoreAllMocks()
 })
 
 describe('round screens', () => {
@@ -72,6 +73,30 @@ describe('round screens', () => {
     expect(screen.getByText(/points$/)).toBeInTheDocument()
   })
 
+  it('disarms the Esc confirmation when another key is pressed', async () => {
+    await open()
+    key(' ')
+    key('Escape')
+    key('ArrowRight')
+    expect(screen.queryByText('End round? Press Esc again')).toBeNull()
+    key('Escape')
+    expect(document.querySelector('.word')).not.toBeNull()
+    key('ArrowLeft')
+    key('Escape')
+    key('Backspace')
+    key('Escape')
+    expect(document.querySelector('.word')).not.toBeNull()
+  })
+
+  it('marks skipped words on the summary', async () => {
+    await open()
+    key(' ')
+    key('ArrowLeft')
+    key('Escape')
+    key('Escape')
+    expect(document.querySelector('.result.skipped')).not.toBeNull()
+  })
+
   it('forgets the Esc confirmation after 3s', async () => {
     await open()
     key(' ')
@@ -115,6 +140,11 @@ describe('round screens', () => {
     key(' ')
     const rows = screen.getAllByRole('listitem').map((li) => li.textContent)
     expect(rows).toEqual(['1 A 1', '2 B 0'])
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    await userEvent.click(screen.getByRole('button', { name: 'Back to setup' }))
+    expect(confirm).toHaveBeenCalledWith('Leave? These results will be cleared.')
+    expect(screen.getByText('Leaderboard')).toBeInTheDocument()
+    confirm.mockReturnValue(true)
     await userEvent.click(screen.getByRole('button', { name: 'Back to setup' }))
     expect(screen.queryByRole('button', { name: 'Resume game' })).toBeNull()
     expect(screen.getByRole('button', { name: /start/i })).toBeInTheDocument()
@@ -128,6 +158,11 @@ describe('round screens', () => {
       key('Escape')
       key(' ')
     }
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    await userEvent.click(screen.getByRole('button', { name: 'New game' }))
+    expect(confirm).toHaveBeenCalledWith('Start a new game? These results will be cleared.')
+    expect(screen.getByText('Leaderboard')).toBeInTheDocument()
+    confirm.mockReturnValue(true)
     await userEvent.click(screen.getByRole('button', { name: 'New game' }))
     expect(screen.getByText(/get ready/)).toBeInTheDocument()
     expect(screen.getByText(/Team 1 of/)).toBeInTheDocument()

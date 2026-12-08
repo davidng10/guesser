@@ -26,7 +26,7 @@ export function useGame() {
       const now = Date.now()
       const ms = now - last.current
       last.current = now
-      rawDispatch({ type: 'tick', ms })
+      rawDispatch({ type: 'tick', ms: Math.max(0, ms) })
     }, 200)
     return () => clearInterval(id)
   }, [running])

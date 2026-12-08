@@ -35,6 +35,17 @@ describe('useGame', () => {
     expect(Math.abs(dropped - 5200)).toBeLessThanOrEqual(200)
   })
 
+  it('never ticks backwards when the clock moves back', () => {
+    const { result } = renderHook(() => useGame())
+    act(() => result.current.startNewGame(settings, words))
+    act(() => result.current.dispatch({ type: 'start' }))
+    act(() => {
+      vi.setSystemTime(Date.now() - 5000)
+      vi.advanceTimersByTime(200)
+    })
+    expect(result.current.game!.remainingMs).toBeLessThanOrEqual(60000)
+  })
+
   it('persists the game and clears it on abandon', () => {
     const { result } = renderHook(() => useGame())
     act(() => result.current.startNewGame(settings, words))

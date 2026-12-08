@@ -34,6 +34,21 @@ export default function SetupScreen({ hasSavedGame, onStart, onResume, onAbandon
     saveSettings(current(teamNames, text))
   }
 
+  const confirmDiscard = () => !hasSavedGame || window.confirm('Discard the game in progress?')
+  const start = () => {
+    if (!confirmDiscard()) return
+    const names = teamNames.map((n, i) => (n.trim() ? n : `Team ${i + 1}`))
+    onStart({ teamNames: names, durationSec: clamp(Number(durationText)) })
+  }
+  const abandon = () => {
+    if (confirmDiscard()) onAbandon()
+  }
+  const addTeam = () => {
+    let n = 1
+    while (teamNames.includes(`Team ${n}`)) n++
+    updateNames([...teamNames, `Team ${n}`])
+  }
+
   const teams = teamNames.length
   const low = wordCount < teams * 15
 
@@ -43,8 +58,8 @@ export default function SetupScreen({ hasSavedGame, onStart, onResume, onAbandon
 
       {hasSavedGame && (
         <section className="setup-saved">
-          <button type="button" onClick={onResume}>Resume game</button>
-          <button type="button" onClick={onAbandon}>Abandon game</button>
+          <button type="button" className="start" onClick={onResume}>Resume game</button>
+          <button type="button" onClick={abandon}>Abandon game</button>
         </section>
       )}
 
@@ -72,7 +87,7 @@ export default function SetupScreen({ hasSavedGame, onStart, onResume, onAbandon
         <button
           type="button"
           disabled={teams >= MAX_TEAMS}
-          onClick={() => updateNames([...teamNames, `Team ${teams + 1}`])}
+          onClick={addTeam}
         >
           Add team
         </button>
@@ -87,6 +102,7 @@ export default function SetupScreen({ hasSavedGame, onStart, onResume, onAbandon
             max={300}
             value={durationText}
             onChange={(e) => updateDuration(e.target.value)}
+            onBlur={() => setDurationText(String(clamp(Number(durationText))))}
           />
         </label>
       </section>
@@ -101,7 +117,7 @@ export default function SetupScreen({ hasSavedGame, onStart, onResume, onAbandon
         <Link to="/words">Edit words</Link>
       </section>
 
-      <button type="button" className="start" onClick={() => onStart(current())}>
+      <button type="button" className={hasSavedGame ? undefined : 'start'} onClick={start}>
         Start game
       </button>
     </main>
