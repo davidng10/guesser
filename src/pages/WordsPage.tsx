@@ -14,7 +14,7 @@ export default function WordsPage() {
     const words = normalizeWords(text)
     saveWords(words)
     setText(words.join('\n'))
-    setStatus(`Saved ${words.length} words`)
+    setStatus(`Saved ${words.length} ${words.length === 1 ? 'word' : 'words'}`)
   }
 
   function exportWords() {
@@ -23,16 +23,23 @@ export default function WordsPage() {
     const a = document.createElement('a')
     a.href = url
     a.download = 'words.txt'
+    document.body.appendChild(a)
     a.click()
-    URL.revokeObjectURL(url)
+    a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 0)
   }
 
   async function importFile(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (!file) return
-    setText(await file.text())
-    setStatus('')
-    e.target.value = ''
+    const input = e.target
+    try {
+      setText(await file.text())
+      setStatus('')
+    } catch {
+      setStatus("Couldn't read that file")
+    }
+    input.value = ''
   }
 
   function reset() {
@@ -53,7 +60,10 @@ export default function WordsPage() {
         id="words-text"
         value={text}
         rows={20}
-        onChange={(e) => setText(e.target.value)}
+        onChange={(e) => {
+          setText(e.target.value)
+          setStatus('')
+        }}
       />
       <div className="words-actions">
         <button type="button" onClick={save}>Save</button>

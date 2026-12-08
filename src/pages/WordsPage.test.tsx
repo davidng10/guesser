@@ -15,7 +15,9 @@ function setup() {
   return screen.getByLabelText('Words, one per line') as HTMLTextAreaElement
 }
 
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+  vi.restoreAllMocks()
+})
 
 describe('WordsPage', () => {
   it('normalises and saves words', async () => {
@@ -46,10 +48,32 @@ describe('WordsPage', () => {
 
   it('exports without crashing', async () => {
     setup()
-    URL.createObjectURL = vi.fn(() => 'blob:x')
+    const create = vi.fn(() => 'blob:x')
+    const orig = { c: URL.createObjectURL, r: URL.revokeObjectURL }
+    URL.createObjectURL = create
     URL.revokeObjectURL = vi.fn()
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
     await userEvent.click(screen.getByRole('button', { name: 'Export' }))
-    expect(URL.createObjectURL).toHaveBeenCalled()
+    expect(create).toHaveBeenCalled()
+    URL.createObjectURL = orig.c
+    URL.revokeObjectURL = orig.r
+  })
+
+  it('shows an error when the file cannot be read', async () => {
+    setup()
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement
+    const file = new File(['x'], 'w.txt')
+    file.text = () => Promise.reject(new Error('nope'))
+    fireEvent.change(input, { target: { files: [file] } })
+    expect(await screen.findByText("Couldn't read that file")).toBeInTheDocument()
+  })
+
+  it('clears the saved status on edit and uses singular', async () => {
+    const box = setup()
+    fireEvent.change(box, { target: { value: 'a' } })
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(screen.getByText('Saved 1 word')).toBeInTheDocument()
+    await userEvent.type(box, 'b')
+    expect(screen.queryByText('Saved 1 word')).not.toBeInTheDocument()
   })
 })
