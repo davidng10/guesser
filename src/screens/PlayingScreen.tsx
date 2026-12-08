@@ -69,7 +69,11 @@ export default function PlayingScreen({ game, dispatch }: Props) {
 
   return (
     <main className="screen playing">
-      {flash && <div key={flash.seq} className={`flash ${flash.outcome}`} aria-hidden="true" />}
+      {flash && (
+        <div key={flash.seq} className={`flash ${flash.outcome}`} aria-hidden="true">
+          {flash.outcome === 'correct' && <span className="check">✓</span>}
+        </div>
+      )}
       <header>
         <span className="team-name">{team.name}</span>
         <span className={game.remainingMs <= 10000 ? 'timer warning' : 'timer'}>

@@ -81,10 +81,12 @@ input, textarea {
 }
 
 .flash { position: absolute; inset: 0; pointer-events: none; z-index: 0; opacity: 0; animation: flash 250ms ease-out; }
-.flash.correct { background: var(--ok); }
+.flash.correct { background: var(--ok); z-index: 3; display: grid; place-items: center; animation: check 450ms ease-out; }
+.flash .check { font-size: min(40vw, 60vh); font-weight: 900; line-height: 1; color: #fff; }
 .flash.skipped { background: var(--skip); }
 @keyframes flash { from { opacity: .4; } to { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .flash { animation: none; } }
+@keyframes check { 0%, 55% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .flash { animation: none; } .flash.correct { animation: check 450ms step-end; } }
 
 /* Summary */
 .summary .results { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 44rem; display: grid; gap: .4rem; }
